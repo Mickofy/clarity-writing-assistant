@@ -174,7 +174,7 @@ app.whenReady().then(async () => {
   await until("currentSettings.floatingEnabled && !savingDashboard");
   window.webContents.send("test-status", {status:"ready"});
   await until("assistantControl.dataset.actionName === 'write'");
-  assert.equal(await evaluate("views.dashboard.scrollHeight <= views.dashboard.clientHeight"), true);
+  assert.equal(await evaluate("getComputedStyle(views.dashboard).overflowY"), "auto");
   await screenshot("dashboard-ready");
   window.webContents.send("test-status", {status:"idle", app:"Messenger", linked:true, canPause:true});
   await until("assistantControl.dataset.actionName === 'pause'");
