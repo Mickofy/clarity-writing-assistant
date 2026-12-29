@@ -82,7 +82,13 @@ Choose **Write** and turn on **Live grammar**. The draft stays separate from Sel
 
 ### Floating grammar on Windows
 
-Enable **Floating grammar for Windows** in **Settings**. The bar appears at startup and stays on top while you work. Drag the dotted handle to move it. Copying, switching apps and taking a break leave the bar open.
+Enable **Floating assistant** in **Settings**. The bar appears at startup and stays on top while you work. Drag the Clarity area to move it. Copying, switching apps and taking a break leave the bar open.
+
+![Floating assistant ready to connect](docs/images/clarity-floating-ready.png)
+
+When Clarity finds a suggestion, review it in the expanded bar before applying or copying it.
+
+![Floating assistant showing a sample grammar suggestion](docs/images/clarity-floating-suggestion.png)
 
 The floating assistant checks English on this PC with [Harper](https://writewithharper.com/docs/harperjs/introduction) and, when installed, [LanguageTool](https://dev.languagetool.org/java-api.html). LanguageTool checks Harper’s revised paragraph for additional grammar mistakes. Harper then verifies any new edits. Clarity uses one suggestion and the existing Tab acceptance flow. For lowercase spelling errors of five or more letters with multiple suggestions, Clarity can use a shared first choice if it differs by just one letter edit or adjacent swap. Disagreements, tense clues and longer messages can still trigger AI. With both engines ready, length alone need not trigger AI for up to 40 words. The local rules can miss errors, so review suggestions before accepting.
 
