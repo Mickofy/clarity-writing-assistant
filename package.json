@@ -1,0 +1,81 @@
+{
+  "name": "clarity-ai-assistant",
+  "productName": "Clarity AI Assistant",
+  "version": "2.0.0",
+  "description": "A private desktop writing assistant for clear, professional communication.",
+  "author": "Micko",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "setup:grammar": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup-grammar.ps1",
+    "test": "node --test",
+    "pack": "electron-builder --dir",
+    "build": "electron-builder --win --x64",
+    "dist": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "harper.js": "3.2.0"
+  },
+  "devDependencies": {
+    "electron": "^44.13.3",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "app-builder-lib": {
+      "semver": "7.8.6"
+    },
+    "minimatch@9 || 10": "11.0.30",
+    "tar@7": "8.2.3"
+  },
+  "build": {
+    "appId": "com.clarityaiassistant.desktop",
+    "productName": "Clarity AI Assistant",
+    "asar": true,
+    "asarUnpack": [
+      "src/ClarityGrammar.java",
+      "src/local-grammar.json",
+      "src/field-session.ps1",
+      "src/win-capture-helper.ps1",
+      "src/win-paste-helper.ps1",
+      "src/whatsapp-renderer.ps1",
+      "scripts/setup-grammar.ps1"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*.{js,cjs,java,ps1,html,css,svg}",
+      "src/renderer/assets/clarity-logo.webp",
+      "src/local-grammar.json",
+      "scripts/setup-grammar.ps1",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "artifactName": "${productName} Setup ${version}.${ext}",
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Clarity AI Assistant",
+      "uninstallDisplayName": "Clarity AI Assistant",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

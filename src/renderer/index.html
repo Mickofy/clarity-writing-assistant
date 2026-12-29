@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none';"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clarity AI Assistant</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <header class="titlebar">
+          <div class="app-name">
+            <img class="app-logo" src="./assets/clarity-logo.webp" width="27" height="27" alt="" draggable="false" />
+            Clarity
+          </div>
+          <nav class="primary-nav" aria-label="Main">
+            <button id="dashboardBtn" aria-current="page" aria-controls="dashboardView">Dashboard</button>
+            <button id="toolsBtn" aria-controls="mainView">Writing Tools</button>
+          </nav>
+
+          <div class="window-actions">
+            <button
+              id="drawerToggleBtn"
+              class="window-button"
+              type="button"
+              title="Settings"
+              aria-label="Open shortcuts and settings"
+              aria-expanded="false"
+            >
+              <svg
+                class="settings-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+
+            <button
+              id="minimizeBtn"
+              class="window-button"
+              type="button"
+              title="Minimize"
+              aria-label="Minimize"
+            >
+              −
+            </button>
+
+            <button
+              id="closeBtn"
+              class="window-button"
+              type="button"
+              title="Close"
+              aria-label="Close"
+            >
+              ×
+            </button>
+          </div>
+        </header>
+
+        <!-- Notice intentionally lives directly below the header. -->
+        <div id="notice" class="notice hidden" role="status" aria-live="polite">
+          <span class="notice-icon" aria-hidden="true">i</span>
+
+          <div class="notice-copy">
+            <strong id="noticeTitle">No text selected</strong>
+            <span id="noticeMessage">
+              Highlight text in the source app and press Ctrl+R, or enter text
+              manually.
+            </span>
+          </div>
+        </div>
+
+        <div id="dashboardView" class="view dashboard-view">
+          <div class="usage-head">
+            <div class="usage-heading">
+              <h1>Writing activity</h1>
+              <details id="activityHelp" class="activity-help">
+                <summary aria-label="About writing activity"><span aria-hidden="true">i</span></summary>
+                <div class="activity-help-panel">
+                  <h2>About your activity</h2>
+                  <p><strong>AI requests</strong> includes failed attempts. <strong>Live AI checks</strong> counts requests during live grammar checking.</p>
+                  <p><strong>Fixes accepted</strong> counts changed suggestions you accepted or copied.</p>
+                  <p><strong>Estimated cost</strong> covers requests with pricing data and may differ from your provider’s bill. Older or failed requests may lack pricing data.</p>
+                </div>
+              </details>
+            </div>
+            <div class="range" aria-label="Activity period" role="group">
+              <button data-days="7" aria-pressed="true">7 days</button><button data-days="30" aria-pressed="false">30 days</button>
+            </div>
+          </div>
+          <section class="activity" aria-label="Usage on this computer">
+            <div class="stats">
+              <div>AI requests<b id="requestsTotal">—</b></div>
+              <div>Live AI checks<b id="liveTotal">—</b></div>
+              <div>Fixes accepted<b id="acceptedTotal">—</b></div>
+              <div id="costSummary" title="Estimated cost for requests with pricing data"><span id="costLabel">Estimated cost</span><b id="costTotal">—</b></div>
+            </div>
+            <div id="plot" role="group" aria-label="Daily AI requests" aria-describedby="chartHint"></div>
+            <span id="chartHint" class="sr-only">Select a day to view its details.</span>
+            <div class="chart-caption">
+              <div id="dayDetail">
+                <div id="chartDayStats" class="chart-caption-group" hidden>
+                  <span id="chartDay" class="chart-caption-date"></span>
+                  <span><b id="chartRequests"></b> <span id="chartRequestLabel"></span></span>
+                  <span><b id="chartLive"></b> live</span>
+                </div>
+                <span id="chartEmpty" hidden>Your first AI request will appear here.</span>
+              </div>
+              <div class="chart-caption-group">
+                <span><b id="localChecks"></b> <span id="localCheckLabel"></span></span>
+                <button id="costNote" class="cost-note" type="button" aria-controls="activityHelp" hidden>Pricing incomplete</button>
+              </div>
+            </div>
+          </section>
+          <section class="dashboard-section savings">
+            <div class="section-heading"><h2>Save requests</h2><span>Live grammar only</span></div>
+            <label class="dash-row"><span><strong>Wait for a longer pause</strong><small>Check after 3 seconds of inactivity.</small></span>
+              <input type="checkbox" role="switch" id="slow"></label>
+            <label class="dash-row"><span><strong>Finished sentences only</strong><small>Wait for sentence punctuation or a new line.</small></span>
+              <input type="checkbox" role="switch" id="finished"></label>
+          </section>
+          <div class="dashboard-links">
+          <button id="openLog" class="review-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 6v6l4 2"/></svg>
+            <span><strong>AI request log</strong><small>See why Clarity used AI</small></span>
+            <span aria-hidden="true">›</span>
+          </button>
+          <button id="openReview" class="review-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>
+            <span><strong>Correction Review</strong><small id="reviewSummary">Compare your original wording with accepted fixes.</small></span>
+            <span aria-hidden="true">›</span>
+          </button>
+          </div>
+          <div id="activityWarning" role="alert" hidden></div>
+        </div>
+
+        <div id="logView" class="view dashboard-view hidden">
+          <div class="usage-head"><h1>AI request log</h1><button id="logBack">Back</button></div>
+          <label class="dash-row"><span><strong>Save request text</strong>
+            <small>Encrypt the original input on this PC for the last 50 requests. It may include private messages.<br>Turning this off stops new saves. Clear the log to remove saved text and reasons.</small></span>
+            <input type="checkbox" role="switch" id="saveRequestText"></label>
+          <div class="log-controls">
+            <select id="reasonFilter" aria-label="Filter by reason"><option value="">All reasons</option></select>
+            <label><input id="unchangedOnly" type="checkbox"> Unchanged only</label>
+            <button id="clearLog">Clear log</button>
+          </div>
+          <div id="logCount" role="status"></div>
+          <div id="logList"></div>
+        </div>
+
+        <div id="reviewView" class="view dashboard-view hidden">
+          <div class="usage-head"><h1>Correction Review</h1><button id="reviewBack">Back</button></div>
+          <section class="learning-settings">
+            <label class="dash-row"><span><strong>Learn from accepted AI corrections</strong>
+              <small>Reuse verb patterns in grammar checks. Learning saves only rule names and counts.<br>Turn off to pause learning and reuse.</small></span>
+              <input type="checkbox" role="switch" id="learnPatterns"></label>
+            <div class="section-heading"><span id="patternStatus"></span><button id="forgetPatterns" hidden>Forget patterns</button></div>
+            <div id="patternList"></div>
+          </section>
+          <label class="dash-row"><span><strong>Save accepted corrections</strong>
+            <small>Keep the last 50 accepted or copied grammar fixes encrypted on this PC.<br>Full original and corrected text may include private messages. Turn off to stop saving.</small></span>
+            <input type="checkbox" role="switch" id="saveCorrections"></label>
+          <section aria-labelledby="insightTitle">
+            <div class="section-heading"><h2 id="insightTitle">Learning insights</h2><span>On this PC · No AI requests</span></div>
+            <div id="insightList"></div>
+          </section>
+          <div class="section-heading"><h2>Recent corrections</h2><button id="clearReview">Clear history</button></div>
+          <div id="reviewList"></div>
+        </div>
+
+        <div id="mainView" class="main-view view hidden" aria-label="Writing Tools">
+          <section class="input-panel">
+            <div class="input-toolbar">
+              <div class="input-label">INPUT</div>
+
+              <div class="source-tabs" role="group" aria-label="Input source">
+                <button id="writeSourceBtn" class="source-tab" type="button" data-source="write">
+                  WRITE
+                </button>
+                <button
+                  id="selectedSourceBtn"
+                  class="source-tab active"
+                  type="button"
+                  data-source="selected"
+                >
+                  SELECTED
+                </button>
+
+                <button
+                  id="clipboardSourceBtn"
+                  class="source-tab"
+                  type="button"
+                  data-source="clipboard"
+                >
+                  CLIPBOARD
+                </button>
+              </div>
+
+              <button
+                id="refreshBtn"
+                class="refresh-button"
+                type="button"
+                title="Refresh input (Ctrl+R)"
+                aria-label="Refresh current input source"
+              >
+                <!-- Lucide RotateCw -->
+                <svg
+                  class="refresh-icon"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+
+                <span>Ctrl + R</span>
+              </button>
+
+              <button id="copyDraft" class="grammar-button hidden" type="button">Copy draft</button>
+              <div id="inputStatus" class="input-status">
+                <span class="status-dot"></span>
+                <span id="inputStatusText">NO SELECTION</span>
+              </div>
+            </div>
+
+            <div class="source-textarea-wrap">
+              <textarea
+                id="sourceText"
+                aria-label="Writing input"
+                spellcheck="true"
+                maxlength="12000"
+                placeholder="Highlight text in another app, then open the assistant.&#10;You can also type or paste text here directly."
+              ></textarea>
+
+              <div id="charCount" class="char-count">0 / 12,000</div>
+            </div>
+            <div id="draftTools" class="hidden">
+              <div class="grammar-bar">
+                <label><input type="checkbox" id="liveGrammar" aria-describedby="liveStatus"> Live grammar</label>
+                <span id="liveStatus" role="status"></span>
+              </div>
+              <div id="liveSuggestion" class="grammar-review hidden">
+                <div id="livePreview" class="grammar-preview" tabindex="0"></div>
+                <button id="ignoreGrammar" class="grammar-button" type="button">Ignore</button>
+                <button id="acceptGrammar" class="grammar-button primary" type="button" aria-keyshortcuts="Control+Enter" title="Accept (Ctrl + Enter)">Accept</button>
+              </div>
+            </div>
+          </section>
+
+          <section
+            id="actionList"
+            class="action-list"
+            aria-label="Assistant actions"
+          >
+            <button class="action-row" type="button" data-action="express">
+              <span class="action-number">01</span>
+
+              <span class="action-body">
+                <strong>Express Clearly</strong>
+                <small>Organize rough thoughts into clear English</small>
+              </span>
+
+              <span class="hotkey">Alt + 1</span>
+            </button>
+
+            <button class="action-row" type="button" data-action="understand">
+              <span class="action-number">02</span>
+
+              <span class="action-body">
+                <strong>Understand This</strong>
+                <small
+                  >Break down sentences, paragraphs, instructions, or terms simply</small
+                >
+              </span>
+
+              <span class="hotkey">Alt + 2</span>
+            </button>
+
+            <button class="action-row" type="button" data-action="client_reply">
+              <span class="action-number">03</span>
+
+              <span class="action-body">
+                <strong>Client Reply</strong>
+                <small>Draft a reply to the client’s message with AI</small>
+              </span>
+
+              <span class="hotkey">Alt + 3</span>
+            </button>
+
+            <button class="action-row" type="button" data-action="grammar">
+              <span class="action-number">04</span>
+
+              <span class="action-body">
+                <strong>Grammar Only</strong>
+                <small>Correct English with minimal rewriting</small>
+              </span>
+
+              <span class="hotkey">Alt + 4</span>
+            </button>
+          </section>
+
+          <div class="main-footer">
+            <span>ALT + 1 – 4 TO CHOOSE</span>
+            <span class="divider"></span>
+            <span id="inputHint">CTRL + R REFRESH</span>
+            <span class="divider"></span>
+            <span id="escapeHint">ESC FOR DASHBOARD</span>
+          </div>
+        </div>
+
+        <div id="loadingView" class="view centered-view hidden">
+          <div class="terminal-line">
+            <span>&gt;</span>
+            <span id="loadingTitle">Understanding your message…</span>
+            <span class="cursor"></span>
+          </div>
+
+          <div class="loading-note">
+            Processing through your writing service.
+          </div>
+        </div>
+
+        <div id="writingResultView" class="view result-view hidden">
+          <button class="text-button" type="button" data-back>← BACK</button>
+
+          <div class="result-heading">
+            <div id="writingResultEyebrow" class="section-kicker">
+              EXPRESS CLEARLY
+            </div>
+            <h2 id="writingResultTitle">Suggested message</h2>
+          </div>
+
+          <div id="clientMessageCard" class="result-card hidden">
+            <label class="card-label" for="clientMessage">CLIENT MESSAGE</label>
+            <textarea id="clientMessage" class="card-text" maxlength="12000" placeholder="Type or paste the client's message…" spellcheck="true"></textarea>
+          </div>
+
+          <div id="intentCard" class="result-card hidden">
+            <div class="card-label">WHAT I UNDERSTOOD</div>
+            <div id="intentSummary" class="card-text"></div>
+          </div>
+
+          <div id="clarificationCard" class="result-card hidden">
+            <div class="card-label">MORE CONTEXT NEEDED</div>
+            <div id="clarificationQuestion" class="card-text"></div>
+          </div>
+
+          <div id="suggestionCard" class="result-card suggestion-card">
+            <label for="suggestionText" class="card-label">RESULT</label>
+            <textarea id="suggestionText" spellcheck="true"></textarea>
+          </div>
+
+          <div class="result-actions">
+            <div id="replyToneControls" class="reply-tone-controls hidden">
+              <span id="replyToneLabel">Tone</span>
+              <div class="reply-tone-options" role="group" aria-labelledby="replyToneLabel">
+                <button type="button" data-reply-tone="auto" aria-pressed="true">Auto</button>
+                <button type="button" data-reply-tone="casual" aria-pressed="false">Casual</button>
+                <button type="button" data-reply-tone="professional" aria-pressed="false">Professional</button>
+                <button type="button" data-reply-tone="friendly" aria-pressed="false">Friendly</button>
+              </div>
+            </div>
+            <button id="generateReplyBtn" class="secondary-action hidden" type="button">CREATE REPLY</button>
+            <button
+              id="asPromptBtn"
+              class="secondary-action hidden"
+              type="button"
+            >
+              AS AI PROMPT
+            </button>
+            <button
+              id="developIdeaBtn"
+              class="secondary-action hidden"
+              type="button"
+            >
+              DEVELOP IDEA
+            </button>
+            <button
+              id="recheckAiBtn"
+              class="secondary-action hidden"
+              type="button"
+            >
+              CHECK WITH AI
+            </button>
+            <button
+              id="copySuggestionBtn"
+              class="secondary-action"
+              type="button"
+            >
+              COPY
+            </button>
+            <button
+              id="replaceSuggestionBtn"
+              class="primary-action"
+              type="button"
+            >
+              REPLACE SELECTION
+            </button>
+          </div>
+          <div id="replyToneStatus" class="reply-tone-status" role="status"></div>
+        </div>
+
+        <div id="understandResultView" class="view result-view hidden">
+          <button class="text-button" type="button" data-back>← BACK</button>
+
+          <div class="result-heading">
+            <div class="understand-kicker-row">
+              <div class="section-kicker">UNDERSTAND THIS</div>
+              <span id="understandTypeBadge" class="understand-type-badge hidden"></span>
+            </div>
+            <h2>Simple explanation</h2>
+          </div>
+
+          <div class="result-scroll">
+            <div class="result-card">
+              <div class="card-label">SIMPLE MEANING</div>
+              <div id="simpleMeaning" class="card-text"></div>
+            </div>
+
+            <div id="breakdownCard" class="result-card hidden">
+              <div id="breakdownLabel" class="card-label">KEY POINTS</div>
+              <div id="breakdownList" class="breakdown-list"></div>
+            </div>
+
+            <div id="whatTheyWantCard" class="result-card">
+              <div id="whatTheyWantLabel" class="card-label">WHAT THEY WANT / MEAN</div>
+              <div id="whatTheyWant" class="card-text"></div>
+            </div>
+
+            <div id="termsCard" class="result-card hidden">
+              <div class="card-label">USEFUL TERMS</div>
+              <div id="termsList" class="terms-list"></div>
+            </div>
+
+            <div id="ambiguityCard" class="result-card hidden">
+              <div class="card-label">MAY BE UNCLEAR</div>
+              <div id="ambiguityNote" class="card-text"></div>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button class="secondary-action" type="button" data-back>
+              DONE
+            </button>
+            <button id="copyUnderstandBtn" class="secondary-action" type="button">
+              COPY
+            </button>
+            <button id="helpReplyBtn" class="primary-action" type="button">
+              HELP ME REPLY
+            </button>
+          </div>
+        </div>
+
+        <!-- Hidden-by-default Shortcuts + Settings drawer -->
+        <div
+          id="drawerBackdrop"
+          class="drawer-backdrop"
+          aria-hidden="true"
+        ></div>
+
+        <aside
+          id="utilityDrawer"
+          inert
+          class="utility-drawer"
+          aria-hidden="true"
+          aria-label="Shortcuts and settings"
+        >
+          <div class="drawer-header">
+            <div>
+              <div class="drawer-title">Settings</div>
+            </div>
+
+            <button
+              id="drawerCloseBtn"
+              class="drawer-close"
+              type="button"
+              title="Close"
+              aria-label="Close shortcuts and settings"
+            >
+              ×
+            </button>
+          </div>
+
+          <div class="drawer-scroll">
+          <section class="drawer-section" aria-labelledby="assistantHeading">
+            <div class="sidebar-kicker" id="assistantHeading">FLOATING ASSISTANT</div>
+
+            <div class="assistant-overview">
+              <div id="assistantStatus" role="status">Checking status</div>
+              <p id="assistantDetail"></p>
+              <small id="localEngines" role="status"></small>
+              <div class="assistant-actions">
+                <button id="assistantControl" disabled>Loading…</button>
+                <button id="closeBar" hidden>Close bar</button>
+                <button id="restartEngineBtn" class="grammar-button" type="button" hidden>Restart local engine</button>
+                <button id="installEngineBtn" class="grammar-button" type="button" hidden>Install local grammar</button>
+              </div>
+            </div>
+            <div id="dashboardError" role="alert" hidden></div>
+
+            <div class="drawer-switches">
+              <label class="dash-row">
+                <span>
+                  <strong>Enable floating bar</strong>
+                  <small id="fieldHelp">Keep a floating bar open to check your typing.</small>
+                </span>
+                <input type="checkbox" id="floatingEnabled" aria-describedby="fieldHelp" />
+              </label>
+
+              <div class="grammar-mode-setting">
+                <label for="grammarMode">Grammar checking</label>
+                <select id="grammarMode" aria-describedby="grammarModeHelp">
+                  <option value="local-first">Local first</option>
+                  <option value="local-only">Local only</option>
+                  <option value="ai-only">AI only</option>
+                </select>
+                <small id="grammarModeHelp"></small>
+              </div>
+
+              <label class="dash-row">
+                <span>
+                  <strong>Auto-switch fields</strong>
+                  <small id="followDesc">Follow clicks in chats, posts, comments, and Notepad.</small>
+                </span>
+                <input type="checkbox" role="switch" id="followByDefault" aria-label="Auto-switch between fields" aria-describedby="followDesc" />
+              </label>
+
+              <label class="dash-row">
+                <span>
+                  <strong>Tab to accept</strong>
+                  <small id="tabDesc">Use Tab to apply a suggestion when the badge shows.</small>
+                </span>
+                <input type="checkbox" role="switch" id="tabByDefault" aria-label="Tab to accept" aria-describedby="tabDesc" />
+              </label>
+            </div>
+
+            <div class="shortcut-row floating-shortcut">
+              <span>Connect or pause / resume</span>
+              <button class="shortcut-capture" type="button" data-shortcut-setting="floatingGrammar">Ctrl + Alt + G</button>
+            </div>
+          </section>
+            <section class="drawer-section">
+              <div class="sidebar-kicker">GLOBAL SHORTCUTS</div>
+
+              <div class="shortcut-row">
+                <span>Open Writing Tools</span>
+                <button
+                  class="shortcut-capture"
+                  type="button"
+                  data-shortcut-setting="openAssistant"
+                >
+                  Ctrl + Alt + Q
+                </button>
+              </div>
+
+              <div class="shortcut-row">
+                <span>Quick Express</span>
+                <button
+                  class="shortcut-capture"
+                  type="button"
+                  data-shortcut-setting="quickExpress"
+                >
+                  Ctrl + Alt + W
+                </button>
+              </div>
+
+              <div class="shortcut-row">
+                <span>Quick Understand</span>
+                <button
+                  class="shortcut-capture"
+                  type="button"
+                  data-shortcut-setting="quickUnderstand"
+                >
+                  Ctrl + Alt + E
+                </button>
+              </div>
+
+              <div class="shortcut-row">
+                <span>Client Reply</span>
+                <button
+                  class="shortcut-capture"
+                  type="button"
+                  data-shortcut-setting="quickClientReply"
+                >
+                  Ctrl + Alt + R
+                </button>
+              </div>
+
+              <div class="shortcut-row">
+                <span>Quick Grammar</span>
+                <button
+                  class="shortcut-capture"
+                  type="button"
+                  data-shortcut-setting="quickGrammar"
+                >
+                  Ctrl + Alt + T
+                </button>
+              </div>
+            </section>
+
+            <section class="drawer-section">
+              <div class="sidebar-kicker">IN-APP HOTKEYS</div>
+
+              <div class="key-row">
+                <span>Alt + 1</span><span>Express Clearly</span>
+              </div>
+              <div class="key-row">
+                <span>Alt + 2</span><span>Understand This</span>
+              </div>
+              <div class="key-row">
+                <span>Alt + 3</span><span>Client Reply</span>
+              </div>
+              <div class="key-row">
+                <span>Alt + 4</span><span>Grammar Only</span>
+              </div>
+
+              <div class="key-row separated">
+                <span>Ctrl + R</span>
+                <span>Refresh Input</span>
+              </div>
+
+              <div class="key-row">
+                <span>Esc</span>
+                <span>Back / Close</span>
+              </div>
+            </section>
+
+            <section class="drawer-section">
+              <div class="sidebar-kicker">WRITING TOOLS</div>
+
+              <label class="setting-row">
+                <span>Default input source</span>
+
+                <select id="defaultInputSource">
+                  <option value="selected">Selected Text</option>
+                  <option value="clipboard">Clipboard</option>
+                </select>
+              </label>
+
+              <label class="setting-row">
+                <span>Explain in</span>
+
+                <select id="explanationLanguage">
+                  <option value="simple_english">Simple English</option>
+                  <option value="taglish">Taglish</option>
+                </select>
+              </label>
+
+              <div class="setting-note">
+                English, Taglish, and Tagalog input are detected automatically.
+                Writing output stays in natural English.
+              </div>
+            </section>
+
+            <section class="drawer-section">
+              <div class="sidebar-kicker">PERSONAL DICTIONARY</div>
+              <form id="dictForm" class="dict-form">
+                <input id="dictInput" type="text" maxlength="49" placeholder="Add a word or name" aria-label="Add a word to your personal dictionary" />
+                <button id="dictAddBtn" class="grammar-button" type="submit">Add</button>
+              </form>
+              <div id="dictList" class="dict-list" aria-live="polite"></div>
+              <div class="setting-note">
+                Saved words are ignored by local spelling checks on this PC.
+              </div>
+            </section>
+            <section class="drawer-section" aria-labelledby="modelConnectionHeading">
+              <h2 class="sidebar-kicker" id="modelConnectionHeading">AI MODEL</h2>
+              <form id="modelConnectionForm" autocomplete="off">
+                <fieldset id="modelConnectionFields" class="model-fields" aria-labelledby="modelConnectionHeading" disabled>
+                  <p id="modelUrlHelp" class="setting-note">Your AI requests go to the selected provider.</p>
+                  <label for="modelProvider">Provider</label>
+                  <select id="modelProvider"><option value="compatible">OpenAI-compatible API</option><option value="anthropic">Anthropic Claude</option><option value="gemini">Google Gemini</option><option value="worker">Cloudflare Worker</option></select>
+                  <label id="modelUrlLabel" for="modelUrl">Model URL</label>
+                  <input id="modelUrl" type="url" placeholder="https://api.openai.com/v1" maxlength="2048" spellcheck="false" aria-describedby="modelUrlHelp" required />
+                  <label id="modelNameLabel" for="modelName">Model name or ID</label>
+                  <input id="modelName" type="text" maxlength="256" spellcheck="false" required />
+                  <label id="modelApiKeyLabel" for="modelApiKey">API key</label>
+                  <input id="modelApiKey" type="password" autocomplete="off" maxlength="4096" aria-describedby="modelApiKeyHelp" />
+                  <p id="modelApiKeyHelp" class="setting-note">Leave blank if your server allows requests without a key.</p>
+                  <div id="modelPricing">
+                    <p class="setting-note" id="modelPricingHelp">Optional pricing in USD per 1 million tokens. Use your provider’s current rates. Estimates can differ from your bill.</p>
+                    <label for="modelInputRate">Input price</label>
+                    <input id="modelInputRate" type="number" min="0" max="1000000" step="any" inputmode="decimal" aria-describedby="modelPricingHelp" />
+                    <label for="modelOutputRate">Output price</label>
+                    <input id="modelOutputRate" type="number" min="0" max="1000000" step="any" inputmode="decimal" aria-describedby="modelPricingHelp" />
+                  </div>
+                  <div class="model-actions">
+                    <button class="grammar-button" type="submit">Save connection</button>
+                    <button id="clearModelConnection" class="grammar-button hidden" type="button">Remove connection</button>
+                  </div>
+                </fieldset>
+                <p id="modelConnectionStatus" class="setting-note model-status" role="status"></p>
+              </form>
+            </section>
+            <section class="drawer-section about-section">
+              <div class="sidebar-kicker">ABOUT</div>
+
+              <div class="about-product">Clarity AI Assistant</div>
+
+              <div class="about-meta">
+                <div class="about-row">
+                  <span>Version</span>
+                  <strong id="appVersion">—</strong>
+                </div>
+
+                <div class="about-row">
+                  <span>Developed by</span>
+                  <strong id="appDeveloper">Mickofy</strong>
+                </div>
+              </div>
+            </section>
+
+            <div id="drawerNotice" class="drawer-notice hidden"></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="../live-grammar.js"></script>
+    <script src="./grammar-preview.js"></script>
+    <script src="./local-writing.js"></script>
+    <script src="./settings-panel.js"></script>
+    <script src="./understand-format.js"></script>
+    <script src="./renderer.js"></script>
+    <script src="./activity.js"></script>
+  </body>
+</html>

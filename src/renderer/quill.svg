@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+  <defs>
+    <linearGradient id="ink" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#58977e"/><stop offset=".7" stop-color="#93dfbd"/><stop offset="1" stop-color="#d1ffea"/>
+    </linearGradient>
+    <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r=".9" fill="#9acfb9" opacity=".28"/>
+    </pattern>
+    <radialGradient id="fade"><stop stop-color="white"/><stop offset="1"/></radialGradient>
+    <mask id="mist"><ellipse cx="166" cy="112" rx="178" ry="150" fill="url(#fade)"/></mask>
+  </defs>
+  <path fill="url(#dots)" mask="url(#mist)" d="M0 0h320v220H0z"/>
+  <g stroke="url(#ink)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M50 195C107 114 182 64 266 25" stroke-width="2.3"/>
+    <path d="M81 156Q88 107 120 79L113 104L132 70Q183 25 267 24Q255 62 223 94L195 101L214 103Q183 136 130 143L148 133L115 145L81 156Z" stroke-width="1.45" fill="#8cdeb7" fill-opacity=".055"/>
+    <path d="M89 146Q98 112 114 96M97 138L113 104M105 131Q137 69 171 47M115 121Q147 65 190 40M124 114Q160 60 208 35M135 105Q173 54 222 31M146 97Q190 46 236 28M159 88Q207 40 246 27M174 78Q217 42 254 26M194 66L261 25"/>
+    <path d="M88 150L148 133M98 141Q160 128 181 125M108 132Q173 119 196 114M119 122Q189 111 214 103M130 113L195 101M142 103Q192 99 228 87M155 94Q209 87 238 76M170 84Q224 74 248 62M186 73Q237 60 256 48M207 61L261 36"/>
+    <path d="M50 195C108 168 192 165 202 176C211 189 136 192 148 178C162 161 239 167 287 152" stroke-width="1.6"/>
+  </g>
+</svg>

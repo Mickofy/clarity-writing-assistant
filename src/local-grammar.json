@@ -1,0 +1,19 @@
+{
+  "languageTool": {
+    "label": "LanguageTool 6.6",
+    "dir": "LanguageTool-6.6",
+    "jar": "LanguageTool-6.6/libs/languagetool-core.jar",
+    "archive": "lt.zip",
+    "url": "https://languagetool.org/download/LanguageTool-6.6.zip",
+    "sha256": "53600506B399BB5FFE1E4C8DEC794FD378212F14AAF38CCEF9B6F89314D11631"
+  },
+  "jdk": {
+    "label": "Java 21",
+    "dir": "jdk-21.0.13.1+2",
+    "java": "jdk-21.0.13.1+2/bin/java.exe",
+    "javac": "jdk-21.0.13.1+2/bin/javac.exe",
+    "archive": "java.zip",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip",
+    "sha256": "BBEBEA1469996B276683C9299C227B294F85C847039C82633218186A4AD4FBF2"
+  }
+}

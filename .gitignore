@@ -1,0 +1,41 @@
+node_modules/
+
+.env
+.env.*
+!.env.example
+
+.dev.vars
+.dev.vars.*
+
+dist/
+release/
+
+.DS_Store
+Thumbs.db
+
+*.log
+
+# Codex Skill Registry - locally installed skills
+/.agents/skills/
+
+# Second Brain - local automation configuration
+/.codex/second-brain-automation.json
+.artifacts/
+
+# Private configuration, credentials and local data
+!cloudflare/mickofy-writing-assistant/.dev.vars.example
+.wrangler/
+.npmrc
+model-connection.json*
+activity.json*
+dictionary.json*
+settings.json
+settings.json.tmp
+*.p12
+*.pfx
+*.pem
+*.key
+*.db
+*.sqlite
+*.jsonl
+*.zip

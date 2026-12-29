@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>Clarity · Live grammar</title>
+    <link rel="stylesheet" href="field.css">
+  </head>
+  <body class="field-panel">
+    <div class="field-shell">
+      <header>
+        <div class="field-handle" title="Drag to move Clarity">
+          <span class="field-brand"><img class="field-mark" src="./assets/clarity-logo.webp" width="20" height="20" alt="" draggable="false"><span class="field-wordmark" aria-hidden="true">Clarity</span></span>
+          <div id="status" role="status"></div>
+        </div>
+        <div id="modeSeg" class="header-seg" role="group" aria-label="Writing mode">
+          <button type="button" data-mode-pick="grammar" aria-pressed="true" aria-label="Grammar Only" title="Grammar Only">G</button>
+          <button type="button" data-mode-pick="express" aria-pressed="false" aria-label="Express Clearly" title="Express Clearly">E</button>
+        </div>
+        <button data-action="link" class="cta-btn connect-btn" title="Connect to the focused text field">
+          Connect
+        </button>
+        <button data-action="pause" class="icon-btn" hidden title="Pause checks" aria-label="Pause checks">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2.5" y="1.5" width="2.5" height="9" rx="0.8"/><rect x="7" y="1.5" width="2.5" height="9" rx="0.8"/></svg>
+        </button>
+        <button data-action="resume" class="cta-btn resume-btn" hidden title="Resume checks" aria-label="Resume checks">
+          <svg class="play-icon" width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3.2 1.85a.6.6 0 0 1 .9-.52l6.1 3.65a.6.6 0 0 1 0 1.04l-6.1 3.65a.6.6 0 0 1-.9-.52V1.85z"/></svg>
+          <span class="resume-text">Resume</span>
+        </button>
+        <button data-action="back" class="cta-btn" hidden title="Keep draft and return to the bar">Back</button>
+        <div class="header-tools">
+          <button data-action="switch-field" class="icon-btn" hidden title="Switch to focused field" aria-label="Switch to focused field">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h9.5m-2.5-2.5 2.5 2.5L10 8"/><path d="M13 10.5H3.5M6 8l-2.5 2.5L6 13"/></svg>
+          </button>
+          <button data-action="write" class="icon-btn" title="Write a reply in Clarity" aria-label="Write a reply">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5l.8-3.2L11 2.6a1.4 1.4 0 0 1 2 2l-7.7 7.7z"/><path d="M9.7 3.9l2.4 2.4"/></svg>
+          </button>
+          <button data-action="toggle-options" class="icon-btn" hidden title="Connection options" aria-label="Connection options" aria-pressed="false">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.25h11M2.5 8h11M2.5 11.75h11"/><circle cx="5.75" cy="4.25" r="1.4" fill="var(--dock)"/><circle cx="10.25" cy="8" r="1.4" fill="var(--dock)"/><circle cx="6.75" cy="11.75" r="1.4" fill="var(--dock)"/></svg>
+          </button>
+          <button data-action="close" class="icon-btn close-btn" title="Close the bar and discard the draft" aria-label="Close floating assistant">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+          </button>
+        </div>
+      </header>
+      <textarea id="reply" aria-label="Reply draft" placeholder="Write your next reply…" maxlength="2000" spellcheck="true" hidden></textarea>
+      <div id="replyOutput" hidden>
+        <label for="replyDraft">Your reply</label>
+        <textarea id="replyDraft" maxlength="12000" placeholder="Your reply will appear here." spellcheck="true"></textarea>
+      </div>
+      <div class="grammar-preview" id="preview" hidden></div>
+      <div id="optionsCard" class="options-card" hidden>
+        <div id="modeOption" class="option-row mode-switch" role="group" aria-label="Writing mode" hidden>
+          <span class="option-label">Mode</span>
+          <div class="mode-pills">
+            <button type="button" data-action="mode-grammar" aria-pressed="true">Grammar</button>
+            <button type="button" data-action="mode-express" aria-pressed="false" title="Rewrite for natural, clear phrasing">Express</button>
+            <button type="button" data-action="mode-understand" aria-pressed="false" title="Understand This — explain text simply" hidden>Understand</button>
+            <button type="button" data-action="mode-reply" aria-pressed="false" hidden>Reply</button>
+          </div>
+        </div>
+        <div id="toneOption" class="option-row" role="group" aria-label="Reply tone" hidden>
+          <span class="option-label">Tone</span>
+          <div class="mode-pills">
+            <button type="button" data-tone="auto" aria-pressed="true">Auto</button>
+            <button type="button" data-tone="casual" aria-pressed="false">Casual</button>
+            <button type="button" data-tone="professional" aria-pressed="false">Professional</button>
+            <button type="button" data-tone="friendly" aria-pressed="false">Friendly</button>
+          </div>
+        </div>
+        <label id="followOption" class="option-row switch-row" hidden>
+          <span class="option-label">Follow clicks in text boxes</span>
+          <input id="followEnabled" class="ui-switch" type="checkbox" checked>
+        </label>
+        <label id="tabOption" class="option-row switch-row" hidden>
+          <span class="option-label">Press Tab to accept edits</span>
+          <input id="tabEnabled" class="ui-switch" type="checkbox" checked>
+        </label>
+      </div>
+      <footer hidden>
+        <span id="hint"></span>
+        <button data-action="add-word" class="footer-btn" hidden>+ Dict</button>
+        <button data-action="ignore" class="ghost-btn" hidden>Ignore</button>
+        <button data-action="retry" class="footer-btn" hidden>Retry</button>
+        <button class="cta-btn primary" data-action="explain" hidden>Explain</button>
+        <button class="cta-btn primary" data-action="create" hidden>Create reply</button>
+        <button class="cta-btn primary" data-action="copy" hidden>Copy correction</button>
+        <button class="cta-btn primary" data-action="accept" hidden title="Apply this correction as plain text. Formatting and mentions in the edited text may be lost.">Accept <kbd id="tabBadge" hidden>Tab</kbd></button>
+        <button data-action="undo" class="footer-btn" hidden title="Restore the previous wording">Undo</button>
+        <button data-action="next" class="footer-btn" hidden>Next reply</button>
+      </footer>
+    </div>
+    <script src="./grammar-preview.js"></script>
+    <script src="./understand-format.js"></script>
+    <script src="./field.js"></script>
+  </body>
+</html>
