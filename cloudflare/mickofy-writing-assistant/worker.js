@@ -1,3 +1,4 @@
+// Keep Worker instructions aligned with direct model connections.
 import writingPrompt from "../../src/main/writing-prompt.cjs";
 
 const { MODES, buildWritingPrompt } = writingPrompt;
