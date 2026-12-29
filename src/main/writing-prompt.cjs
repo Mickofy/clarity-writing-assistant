@@ -1,3 +1,4 @@
+// Shared by direct model connections and the Cloudflare Worker.
 const BASE_RULES = `
 You are a communication assistant.
 
